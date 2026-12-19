@@ -1,4 +1,4 @@
-"""Tests for the Streamlit app (app.py) and its helpers (credit_risk.app_support).
+"""TASK 12: Streamlit app (app.py) and its helpers (credit_risk.app_support).
 
 The app is driven with Streamlit's own AppTest runner: no server, no browser,
 nothing written. App tests are skipped if streamlit is not installed.
@@ -28,6 +28,7 @@ def _upload_frame(golden: pd.DataFrame, n: int) -> pd.DataFrame:
     return golden.drop(columns=[c for c in golden if c.startswith("pd_")]).iloc[:n].reset_index()
 
 
+# ------------------------------------------------------------- app_support
 def test_form_layout_covers_every_numeric_field_once(schema):
     check_layout(schema)
     shown = list(TOP_NUMERIC) + [f for fs in INDICATOR_SECTIONS.values() for f in fs]
@@ -55,7 +56,7 @@ def test_split_valid_rows(schema, golden_input):
 
 def test_split_valid_rows_many_invalid_rows(schema, golden_input):
     df = golden_input.iloc[:400].copy()
-    df.loc[df.index[:130], "purpose"] = "not_a_purpose"
+    df.loc[df.index[:130], "purpose"] = "not_a_purpose"           # more than one validation round (50 each)
     split = split_valid_rows(df, schema)
     assert len(split.invalid) == 130 and len(split.valid) == 270 and not split.truncated
     capped = split_valid_rows(df, schema, max_invalid=60)
@@ -67,6 +68,7 @@ def test_split_valid_rows_file_level_problem(schema, golden_input):
     assert split.file_problems and len(split.valid) == 0
 
 
+# --------------------------------------------------------------------- app
 st = pytest.importorskip("streamlit")
 from streamlit.testing.v1 import AppTest  # noqa: E402
 
@@ -98,18 +100,18 @@ def test_home_page():
 def test_empty_form_asks_for_required_fields():
     at = _predict(_app("Single Prediction"))
     assert at.warning and "required" in at.warning[0].value
-    assert not at.metric
+    assert not at.metric                                         # nothing scored, nothing invented
 
 
 def test_single_prediction_matches_golden(golden):
     at = _app("Single Prediction")
     for pos in (0, 41):
-        at.selectbox[0].select_index(pos + 1).run()
+        at.selectbox[0].select_index(pos + 1).run()              # "Val 2014 example #pos+1"
         _predict(at)
         assert not at.error
         pds = [m.value for m in at.metric]
-        assert pds[0] == _golden_pct(golden, pos)
-        assert pds[1] == f"{golden['pd_calibrated_lr_a'].iloc[pos]:.1%}"
+        assert pds[0] == _golden_pct(golden, pos)                 # XGBoost card
+        assert pds[1] == f"{golden['pd_calibrated_lr_a'].iloc[pos]:.1%}"   # Logistic Regression card
         assert any("SHAP" in s.value for s in at.subheader)
 
 
@@ -118,7 +120,7 @@ def test_batch_prediction_skips_invalid_rows(golden, monkeypatch):
     df.loc[5, "purpose"] = "not_a_purpose"
     df.loc[17, "fico_range_low"] = "abc"
     csv = df.to_csv(index=False).encode()
-    monkeypatch.setattr(st, "file_uploader", lambda *a, **k: io.BytesIO(csv))
+    monkeypatch.setattr(st, "file_uploader", lambda *a, **k: io.BytesIO(csv))       # fake upload
     at = _app("Batch Prediction")
     [s for s in at.selectbox if "reference date" in s.label][0].select("issue_d").run()
     assert not at.exception

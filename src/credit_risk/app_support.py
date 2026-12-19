@@ -1,4 +1,4 @@
-"""UI helpers for the Streamlit app: field labels, help text, sections, and
+"""UI helpers for the Streamlit app (TASK 12): field labels / help / sections, and
 row-level splitting of an uploaded batch into valid and invalid rows.
 
 No model logic lives here: scoring always goes through CreditRiskPredictor /
@@ -14,26 +14,29 @@ from . import config
 from .validation import InputSchema, InputValidationError, validate_frame
 
 REQUIRED_FIELDS = (config.REFERENCE_DATE_FIELD, "verification_status", "purpose")
-MAX_INVALID_ROWS = 1_000
+MAX_INVALID_ROWS = 1_000          # stop listing invalid rows after this many (keeps the loop short)
 
 
 @dataclass(frozen=True)
 class FieldInfo:
     label: str
     help: str
-    fmt: str = "%.2f"
+    fmt: str = "%.2f"             # number_input format
 
 
 _NEVER = " Leave empty if it never happened (the model treats missing as 'no such event')."
 _EMPTY = " Leave empty if unknown."
 
 FIELDS: dict[str, FieldInfo] = {
+    # Personal & Employment / Loan
     "annual_inc": FieldInfo("Annual income ($)", "Self-reported annual income." + _EMPTY),
     "loan_amnt": FieldInfo("Loan amount ($)", "Amount of the loan applied for." + _EMPTY),
+    # FICO & inquiries
     "fico_range_low": FieldInfo("FICO score, lower bound", "Lower boundary of the FICO range at application.", "%.0f"),
     "fico_range_high": FieldInfo("FICO score, upper bound", "Upper boundary of the FICO range at application.", "%.0f"),
     "inq_last_6mths": FieldInfo("Inquiries, last 6 months", "Credit inquiries in the past 6 months (excl. auto and mortgage).", "%.0f"),
     "mths_since_recent_inq": FieldInfo("Months since most recent inquiry", "Months since the most recent credit inquiry." + _NEVER, "%.0f"),
+    # Debt & balances
     "dti": FieldInfo("Debt-to-income ratio (%)", "Monthly debt payments (excl. mortgage and this loan) / monthly income, in %."),
     "revol_bal": FieldInfo("Revolving balance ($)", "Total revolving credit balance."),
     "revol_util": FieldInfo("Revolving utilization (%)", "Revolving balance as % of revolving credit limit."),
@@ -47,6 +50,7 @@ FIELDS: dict[str, FieldInfo] = {
     "bc_open_to_buy": FieldInfo("Bankcard open-to-buy ($)", "Total unused credit on revolving bankcards."),
     "bc_util": FieldInfo("Bankcard utilization (%)", "Balance as % of credit limit over all bankcard accounts."),
     "percent_bc_gt_75": FieldInfo("Bankcards above 75% of limit (%)", "Share of bankcard accounts using more than 75% of their limit."),
+    # Credit lines
     "open_acc": FieldInfo("Open credit lines", "Number of open credit lines.", "%.0f"),
     "total_acc": FieldInfo("Total credit lines", "Total number of credit lines in the credit file.", "%.0f"),
     "acc_open_past_24mths": FieldInfo("Accounts opened, last 24 months", "Trades opened in the past 24 months.", "%.0f"),
@@ -61,11 +65,13 @@ FIELDS: dict[str, FieldInfo] = {
     "num_rev_accts": FieldInfo("Revolving accounts", "Number of revolving accounts.", "%.0f"),
     "num_rev_tl_bal_gt_0": FieldInfo("Revolving trades with balance", "Revolving trades with a balance above 0.", "%.0f"),
     "num_sats": FieldInfo("Satisfactory accounts", "Number of accounts in good standing.", "%.0f"),
+    # Account age
     "mo_sin_old_il_acct": FieldInfo("Months since oldest installment account", "Months since the oldest bank installment account was opened." + _EMPTY, "%.0f"),
     "mo_sin_old_rev_tl_op": FieldInfo("Months since oldest revolving account", "Months since the oldest revolving account was opened." + _EMPTY, "%.0f"),
     "mo_sin_rcnt_rev_tl_op": FieldInfo("Months since newest revolving account", "Months since the most recent revolving account was opened." + _EMPTY, "%.0f"),
     "mo_sin_rcnt_tl": FieldInfo("Months since newest account", "Months since the most recent account was opened." + _EMPTY, "%.0f"),
     "mths_since_recent_bc": FieldInfo("Months since newest bankcard", "Months since the most recent bankcard account was opened." + _NEVER, "%.0f"),
+    # Delinquencies & payments
     "delinq_2yrs": FieldInfo("Delinquencies, last 2 years", "30+ days past-due incidents in the past 2 years.", "%.0f"),
     "mths_since_last_delinq": FieldInfo("Months since last delinquency", "Months since the borrower's last delinquency." + _NEVER, "%.0f"),
     "mths_since_recent_bc_dlq": FieldInfo("Months since last bankcard delinquency", "Months since the most recent bankcard delinquency." + _NEVER, "%.0f"),
@@ -78,6 +84,7 @@ FIELDS: dict[str, FieldInfo] = {
     "num_accts_ever_120_pd": FieldInfo("Accounts ever 120+ days past due", "Accounts ever 120 or more days past due.", "%.0f"),
     "pct_tl_nvr_dlq": FieldInfo("Trades never delinquent (%)", "Share of trades never delinquent."),
     "chargeoff_within_12_mths": FieldInfo("Charge-offs, last 12 months", "Charge-offs within the past 12 months.", "%.0f"),
+    # Public records & collections
     "pub_rec": FieldInfo("Derogatory public records", "Number of derogatory public records.", "%.0f"),
     "pub_rec_bankruptcies": FieldInfo("Public record bankruptcies", "Number of public record bankruptcies.", "%.0f"),
     "tax_liens": FieldInfo("Tax liens", "Number of tax liens.", "%.0f"),
@@ -87,6 +94,7 @@ FIELDS: dict[str, FieldInfo] = {
     "tot_coll_amt": FieldInfo("Total collection amount ($)", "Total collection amounts ever owed."),
 }
 
+# Numeric fields of section 4, in display order
 INDICATOR_SECTIONS: dict[str, tuple[str, ...]] = {
     "FICO & inquiries": ("fico_range_low", "fico_range_high", "inq_last_6mths", "mths_since_recent_inq"),
     "Debt & balances": ("dti", "revol_bal", "revol_util", "tot_cur_bal", "avg_cur_bal", "total_bal_ex_mort",
@@ -104,7 +112,7 @@ INDICATOR_SECTIONS: dict[str, tuple[str, ...]] = {
     "Public records & collections": ("pub_rec", "pub_rec_bankruptcies", "tax_liens", "mths_since_last_record",
                                      "mths_since_last_major_derog", "collections_12_mths_ex_med", "tot_coll_amt"),
 }
-TOP_NUMERIC = ("annual_inc", "loan_amnt")
+TOP_NUMERIC = ("annual_inc", "loan_amnt")          # shown in sections 1 and 2
 
 
 def check_layout(schema: InputSchema) -> None:
@@ -123,10 +131,10 @@ def missing_required(record: dict) -> list[str]:
 
 @dataclass(frozen=True)
 class BatchSplit:
-    valid: pd.DataFrame
-    invalid: pd.DataFrame
-    file_problems: list[dict]
-    truncated: bool
+    valid: pd.DataFrame            # rows that pass validation (original index kept)
+    invalid: pd.DataFrame          # one row per invalid input row: row, problems
+    file_problems: list[dict]      # problems that concern the whole file (e.g. missing columns)
+    truncated: bool                # True if listing stopped at MAX_INVALID_ROWS
 
 
 def split_valid_rows(df: pd.DataFrame, schema: InputSchema,
