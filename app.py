@@ -1,4 +1,4 @@
-"""Credit Risk Assessment System: Streamlit demo.
+"""Credit Risk Assessment System: Streamlit demo (TASK 12).
 
 Run from the project root:
     streamlit run app.py
@@ -35,7 +35,7 @@ from credit_risk.predictor import CreditRiskPredictor  # noqa: E402
 from credit_risk.validation import InputValidationError  # noqa: E402
 
 EXAMPLES_CSV = ROOT / "tests" / "fixtures" / "golden_val2014.csv"
-MAX_BATCH_ROWS = 100_000
+MAX_BATCH_ROWS = 100_000          # keeps RAM low; larger files: use predict_batch from Python
 PREVIEW_ROWS = 1_000
 REF = config.REFERENCE_DATE_FIELD
 PAGES = ("Home", "Single Prediction", "Batch Prediction")
@@ -44,10 +44,11 @@ PROTOTYPE_NOTE = ("Research prototype trained on LendingClub loans 2007-2013. Th
                   "the flag is a screening signal for manual review, not a credit decision.")
 
 
+# --------------------------------------------------------------- resources
 @st.cache_resource(show_spinner="Loading frozen models...")
 def get_models() -> dict:
-    xgb_ep = ExplainingPredictor()
-    lr = CreditRiskPredictor("lr_a")
+    xgb_ep = ExplainingPredictor()                 # XGB A: primary, predicts and explains
+    lr = CreditRiskPredictor("lr_a")               # LR A: comparison
     check_layout(xgb_ep._schema)
     return {"xgb_a": xgb_ep, "lr_a": lr, "fmap": build_feature_map(xgb_ep._prep)}
 
@@ -95,6 +96,7 @@ def go(page: str) -> None:
     st.session_state["page"] = page
 
 
+# -------------------------------------------------------------------- Home
 def home_page(models: dict) -> None:
     st.title("Credit Risk Assessment System")
     st.caption("LOAN DEFAULT PREDICTION PLATFORM · Local demo")
@@ -131,6 +133,7 @@ def home_page(models: dict) -> None:
     st.caption(PROTOTYPE_NOTE)
 
 
+# ------------------------------------------------------- Single Prediction
 def _select(label: str, options: list[str], value, key: str, help: str, required: bool = False):
     idx = options.index(value) if value in options else None
     return st.selectbox(label + (" *" if required else ""), options, index=idx, key=key, help=help,
@@ -165,7 +168,7 @@ def single_page(models: dict) -> None:
                           help="Rows of the golden fixture (Validation 2014). Fields stay editable.")
     pick = options.index(choice) - 1
     base = as_record(examples.iloc[pick]) if pick >= 0 else {}
-    k = f"_{pick}"
+    k = f"_{pick}"                                   # new widget keys per example -> fields reset
     st.caption("Fields marked * are required. Leave other fields empty if unknown: they are passed on as "
                "missing, never filled with invented values.")
 
@@ -250,6 +253,7 @@ def single_page(models: dict) -> None:
     st.caption(PROTOTYPE_NOTE)
 
 
+# -------------------------------------------------------- Batch Prediction
 def batch_page(models: dict) -> None:
     st.title("Batch Prediction")
     st.markdown(f"Upload loan applications as CSV: the {config.N_RAW_FEATURES} input fields and `{REF}`, "
