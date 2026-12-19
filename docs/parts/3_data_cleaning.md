@@ -2,8 +2,7 @@
 
 | | |
 |---|---|
-| Planned owner (team plan) | u2310024 |
-| Implemented by | u2310030 |
+| Owner | u2310024 |
 
 Temporal split, train-only drops, imputation, encoding and scaling, frozen preprocessor, input validation.
 
