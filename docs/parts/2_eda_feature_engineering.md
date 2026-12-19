@@ -2,8 +2,7 @@
 
 | | |
 |---|---|
-| Planned owner (team plan) | u2310095 |
-| Implemented by | u2310030 |
+| Owner | u2310095 |
 
 Target analysis, missing values, distributions, default rates, leakage candidates, cohort definition, feature screening and feature groups.
 
