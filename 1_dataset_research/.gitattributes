@@ -1,3 +1,0 @@
-# Model files are verified by SHA-256: never change their line endings
-models/* -text
-tests/fixtures/* -text
