@@ -1,5 +1,7 @@
 # Dataset Audit — Explainable Credit Risk Assessment System
 
+**Author:** Amin Ashirov (U2310035)
+
 **Dataset:** LendingClub accepted loans 2007–2018Q4 (`data/raw/accepted_2007_to_2018Q4.csv`)
 **Audit date:** 2026-12-05 · **Scope:** investigation only (no preprocessing, no training, raw CSV untouched)
 **Method:** one read-only chunked pass (200k rows/chunk, every value read as string for consistent statistics, ~3.5 min), followed by analysis of the aggregated statistics and of a 10 % random sample of resolved loans (134,319 rows) used only for descriptive checks. Scripts: `audit_work/`.

@@ -2,8 +2,7 @@
 
 | | |
 |---|---|
-| Planned owner (team plan) | u2310035 |
-| Implemented by | u2310030 |
+| Owner | u2310035 |
 
 Dataset validation and loading, dataset audit, column inventory, data source documentation, project environment files.
 

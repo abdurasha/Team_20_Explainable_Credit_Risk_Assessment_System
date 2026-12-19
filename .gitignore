@@ -49,3 +49,6 @@ venv/
 # Frozen model artifacts are small (about 2 MB) and required to run the project:
 # keep them even though *.joblib is ignored above.
 !models/*.joblib
+
+# Raw CSV may also be placed in the repository root for the notebook.
+/accepted_2007_to_2018Q4.csv

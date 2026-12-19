@@ -16,28 +16,28 @@
     "non_loan_rows_example": [
       [
         "Total amount funded in policy code 1: 6417608175",
-        NaN,
-        NaN
+        null,
+        null
       ],
       [
         "Total amount funded in policy code 2: 1944088810",
-        NaN,
-        NaN
+        null,
+        null
       ],
       [
         "Total amount funded in policy code 1: 1741781700",
-        NaN,
-        NaN
+        null,
+        null
       ],
       [
         "Total amount funded in policy code 2: 564202131",
-        NaN,
-        NaN
+        null,
+        null
       ],
       [
         "Total amount funded in policy code 1: 1791201400",
-        NaN,
-        NaN
+        null,
+        null
       ]
     ],
     "snapshot_date_inferred": "2019-03/2019-04 (max last_pymnt_d 2019-03, max last_credit_pull_d 2019-04)"
